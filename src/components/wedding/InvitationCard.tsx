@@ -1,233 +1,186 @@
-import { useState, useRef, MouseEvent } from "react";
-import { MapPin, Calendar, Clock, Sparkles, RotateCw } from "lucide-react";
-import card from "@/assets/invitation-card.png";
-import { Lang, t } from "./i18n";
+import { useRef } from "react";
+import { MapPin, Phone, Users } from "lucide-react";
+import { Lang } from "./i18n";
+import ganesha from "@/assets/ganesha.png";
 
 interface Props {
   lang: Lang;
   scale: number;
   opacity: number;
+  p: number;
 }
 
-export const InvitationCard = ({ lang, scale, opacity }: Props) => {
-  const [flipped, setFlipped] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0, mx: 50, my: 50 });
-  const ref = useRef<HTMLDivElement>(null);
+const range = (v: number, min: number, max: number) => Math.max(0, Math.min(1, (v - min) / (max - min)));
+const ease = (v: number) => v * v * (3 - 2 * v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    setTilt({
-      x: (py - 0.5) * -14,
-      y: (px - 0.5) * 14,
-      mx: px * 100,
-      my: py * 100,
-    });
-  };
+export const InvitationCard = ({ lang, scale, opacity, p }: Props) => {
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleLeave = () => setTilt({ x: 0, y: 0, mx: 50, my: 50 });
-
-  const addToCalendar = () => {
-    // 08-05-2026 09:26 IST → UTC 03:56
-    const ics = `BEGIN:VCALENDAR
-VERSION:2.0
-BEGIN:VEVENT
-SUMMARY:Somya weds Girish
-DTSTART:20260508T035600Z
-DTEND:20260508T070000Z
-LOCATION:Sri Venkateswara Kalyana Mandapam, Torrur
-DESCRIPTION:With your blessings — శుభముహూర్తం
-END:VEVENT
-END:VCALENDAR`;
-    const blob = new Blob([ics], { type: "text/calendar" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "somya-girish-wedding.ics"; a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const openMap = () => {
-    window.open(
-      "https://www.google.com/maps/search/?api=1&query=Sri+Venkateswara+Kalyana+Mandapam+Torrur",
-      "_blank"
-    );
-  };
+  // Scroll Unroll Progress (Sync with user scroll)
+  const unroll = ease(range(p, 0.72, 0.95));
+  
+  // Internal content timings
+  const step1 = ease(range(p, 0.74, 0.80)); // Ganesha & Title
+  const step2 = ease(range(p, 0.79, 0.87)); // Names (RED + Zoom)
+  const step3 = ease(range(p, 0.85, 0.94)); // Details (Maroon)
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center px-4"
+      className="absolute inset-0 flex items-center justify-center px-4 overflow-hidden z-[100] py-[10vh]"
       style={{ opacity, pointerEvents: opacity > 0.5 ? "auto" : "none" }}
     >
+      {/* Outer Deep Royal Red Background */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(123,0,0,0.1)_0%,rgba(74,4,4,0.3)_100%)] pointer-events-none" />
+
       <div
-        ref={ref}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
-        className="relative cursor-pointer"
-        style={{
-          transform: `scale(${scale}) perspective(1400px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          transformStyle: "preserve-3d",
-          transition: "transform 0.18s ease-out",
-        }}
+        className="relative w-full max-w-[480px] h-full flex flex-col items-center"
+        style={{ transform: `scale(${scale})`, transformStyle: "preserve-3d" }}
       >
-        {/* Outer glow */}
-        <div
-          className="absolute -inset-8 rounded-2xl blur-2xl animate-glow-pulse"
-          style={{
-            background: "radial-gradient(circle, hsl(45 100% 70% / 0.6), transparent 70%)",
+        {/* Top Roller (Gold) */}
+        <div 
+          className="absolute top-0 z-50 w-[110%] h-[32px] rounded-full shadow-2xl flex items-center justify-center"
+          style={{ 
+            background: "linear-gradient(to bottom, #a67c00, #ffd700, #a67c00)",
+            border: "2px solid #5d0000"
           }}
-        />
-
-        {/* Sparkle corner accents */}
-        {[0, 1, 2, 3].map((i) => (
-          <Sparkles
-            key={i}
-            className="absolute h-5 w-5 text-[hsl(var(--gold))] animate-shimmer"
-            style={{
-              top: i < 2 ? "-14px" : "auto",
-              bottom: i >= 2 ? "-14px" : "auto",
-              left: i % 2 === 0 ? "-14px" : "auto",
-              right: i % 2 === 1 ? "-14px" : "auto",
-              animationDelay: `${i * 0.4}s`,
-              filter: "drop-shadow(0 0 8px hsl(45 100% 70%))",
-            }}
-          />
-        ))}
-
-        {/* Flip container */}
-        <div
-          className="relative w-[88vw] max-w-[460px] aspect-[9/16] rounded-md shadow-divine"
-          style={{
-            transformStyle: "preserve-3d",
-            transition: "transform 0.9s cubic-bezier(0.4, 0, 0.2, 1)",
-            transform: `rotateY(${flipped ? 180 : 0}deg)`,
-          }}
-          onClick={() => setFlipped((f) => !f)}
         >
-          {/* FRONT */}
-          <div
-            className="absolute inset-0 rounded-md overflow-hidden"
-            style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
-          >
-            <img src={card} alt="Wedding Invitation" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="w-[95%] h-[4px] bg-[#5d0000]/30 rounded-full" />
+        </div>
 
-            {/* Mouse-following golden shimmer */}
-            <div
-              className="absolute inset-0 pointer-events-none mix-blend-overlay"
-              style={{
-                background: `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, hsl(45 100% 75% / 0.55), transparent 45%)`,
+        {/* Scroll Body / Parchment */}
+        <div 
+          className="relative w-full overflow-hidden bg-[#fffdf5] shadow-2xl"
+          style={{ 
+            height: `${unroll * 100}%`,
+            minHeight: unroll > 0.1 ? "40px" : "0",
+            borderLeft: "8px solid #d4af37",
+            borderRight: "8px solid #d4af37",
+            backgroundImage: "url('https://www.transparenttextures.com/patterns/paper-fibers.png')",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.4), inset 0 0 50px rgba(212,175,55,0.05)"
+          }}
+        >
+          {/* Internal Content Wrapper */}
+          <div className="absolute inset-0 flex flex-col items-center pt-10 pb-20 px-[10%] text-center overflow-y-auto no-scrollbar">
+            
+            {/* Step 1: Vinayaka (Ganesha) & Header Title */}
+            <div 
+              className="w-full flex flex-col items-center mb-10"
+              style={{ opacity: step1, transform: `translateY(${lerp(15, 0, step1)}px)`, transition: "all 0.6s ease-out" }}
+            >
+              {/* Calligraphic Vinayaka (Ganesha) Image */}
+              <div className="w-20 h-20 mb-4 drop-shadow-[0_0_8px_rgba(204,0,0,0.2)]">
+                <img src={ganesha} alt="Vinayaka" className="w-full h-full object-contain mix-blend-multiply" />
+              </div>
+              <div className="text-[#3b0000] font-telugu text-[13px] md:text-base font-black mb-3 tracking-wide">
+                శ్రీరస్తు! శుభమస్తు!! అవిఘ్నమస్తు!!!
+              </div>
+              <div className="bg-[#5d0000] text-[#fffdf5] font-telugu py-2.5 px-6 text-sm md:text-lg font-black rounded-sm border-2 border-[#d4af37] shadow-xl mb-6">
+                పాల వారి వివాహ మహోత్సవ ఆహ్వాన శుభపత్రిక
+              </div>
+              <div className="text-[#3b0000] font-telugu text-[13px] md:text-base font-black leading-relaxed">
+                కీ॥శే॥ పాల పుష్పమ్మ - కీ॥శే॥ ఉపేందర్ గార్ల దివ్య ఆశీస్సులతో...
+              </div>
+            </div>
+
+            {/* Step 2: Couple Names (RED Highlight + Zoom) */}
+            <div 
+              className="w-full flex flex-col items-center gap-10 my-4"
+              style={{ 
+                opacity: step2, 
+                transform: `scale(${lerp(0.9, 1.1, step2)})`,
+                transition: "all 0.8s cubic-bezier(0.17, 0.84, 0.44, 1)"
               }}
-            />
-
-            {/* Card text */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-[14%] pt-[18%] pb-[16%]">
-              <div className="text-[hsl(var(--maroon-deep))]/80 font-display text-[10px] md:text-xs tracking-[0.4em]">
-                {t("invocation", lang)}
-              </div>
-
-              <div className="mt-[5%] font-telugu text-[hsl(var(--maroon-deep))] text-xl md:text-2xl">
-                {t("brideLabel", lang)}
-              </div>
-              <div className="font-telugu text-[hsl(var(--maroon-deep))] text-2xl md:text-4xl font-bold mt-1">
-                సౌ॥ సోమ్య
-              </div>
-
-              <div className="my-[4%] flex items-center gap-3 text-[hsl(var(--gold))]">
-                <span className="h-px w-10 bg-current" />
-                <span className="font-script text-2xl md:text-3xl">&amp;</span>
-                <span className="h-px w-10 bg-current" />
-              </div>
-
-              <div className="font-telugu text-[hsl(var(--maroon-deep))] text-xl md:text-2xl">
-                {t("groomLabel", lang)}
-              </div>
-              <div className="font-telugu text-[hsl(var(--maroon-deep))] text-2xl md:text-4xl font-bold mt-1">
-                చి॥ శ్రీ గిరీష్
-              </div>
-
-              <div className="mt-[6%] space-y-1 text-[hsl(var(--maroon-deep))]">
-                <div className="font-display text-[10px] md:text-xs tracking-[0.25em]">
-                  {t("date", lang)}
+            >
+              <div className="space-y-3">
+                <div className="text-[#3b0000]/60 font-telugu text-[11px] font-black">
+                  పాల పద్మ - జయప్రకాష్ దంపతుల ప్రథమ పుత్రిక
                 </div>
-                <div className="font-telugu text-base md:text-xl font-semibold">
-                  08-05-2026 · ఉదయం 9:26
-                </div>
-                <div className="font-telugu text-xs md:text-sm mt-1 leading-snug px-2">
-                  శ్రీ వేంకటేశ్వర కళ్యాణ మండపం, తొర్రూర్
+                <div 
+                  className="font-telugu text-[8vw] md:text-6xl font-black tracking-wide leading-tight text-[#cc0000] drop-shadow-sm"
+                  style={{ textShadow: `0 0 ${lerp(0, 15, step2)}px rgba(204,0,0,0.15)` }}
+                >
+                  సౌ॥ శ్రీ సౌమ్య
                 </div>
               </div>
 
-              <div className="absolute bottom-[6%] inset-x-0 flex items-center justify-center gap-1.5 text-[hsl(var(--maroon-deep))]/60">
-                <RotateCw className="h-3 w-3" />
-                <span className="font-display text-[9px] tracking-[0.3em]">TAP TO FLIP</span>
+              <div className="flex items-center justify-center w-full gap-6">
+                <div className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+                <span className="font-script text-4xl text-[#a67c00] italic font-bold">weds</span>
+                <div className="h-[2px] flex-1 bg-gradient-to-l from-transparent via-[#d4af37] to-transparent" />
+              </div>
+
+              <div className="space-y-3">
+                <div className="text-[#3b0000]/60 font-telugu text-[11px] font-black">
+                  తవిడిశెట్టి రవీందర్ - నాగలక్ష్మి గార్ల ప్రథమ పుత్రుడు
+                </div>
+                <div 
+                  className="font-telugu text-[8vw] md:text-6xl font-black tracking-wide leading-tight text-[#cc0000] drop-shadow-sm"
+                  style={{ textShadow: `0 0 ${lerp(0, 15, step2)}px rgba(204,0,0,0.15)` }}
+                >
+                  చి॥ గిరీష్
+                </div>
+              </div>
+            </div>
+
+            {/* Step 3: Ceremony Details (Dark Maroon) */}
+            <div 
+              className="w-full mt-14 space-y-12"
+              style={{ opacity: step3, transform: `translateY(${lerp(25, 0, step3)}px)`, transition: "all 0.7s ease-out" }}
+            >
+              <div 
+                className="p-8 rounded-lg border-2 border-[#d4af37]/40 bg-[#5d0000]/5 shadow-inner"
+                style={{ boxShadow: step3 > 0.5 ? "0 0 30px rgba(212,175,55,0.1)" : "none" }}
+              >
+                <div className="font-telugu text-[#3b0000] text-sm md:text-lg font-black mb-3">
+                  📅 08-05-2026, శుక్రవారం
+                </div>
+                <div className="font-telugu text-[#3b0000] text-2xl md:text-3xl font-black mb-3">
+                  ఉదయం గం|| 9:26 ని||లకు
+                </div>
+                <div className="font-telugu text-[#3b0000] text-[13px] md:text-base font-black italic">
+                  ఉత్తరాషాఢ నక్షత్రయుక్త మిథున లగ్న సుముహూర్తమున
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="font-telugu text-2xl text-[#3b0000] font-black border-b-2 border-[#d4af37] pb-2 inline-block">వేదిక</div>
+                <div className="font-telugu text-lg md:text-xl font-black text-[#3b0000]">శ్రీ వేంకటేశ్వర కళ్యాణ మండపం</div>
+                <div className="font-telugu text-sm md:text-base font-black opacity-90 leading-relaxed text-[#3b0000]">
+                  కంఠాయపాలెం రోడ్, గ్రా: & మం; తొర్రూర్,<br/>జి: మహబూబాబాద్.
+                </div>
+              </div>
+
+              <div className="pt-10 border-t-2 border-[#d4af37]/20 space-y-5">
+                <div className="font-telugu text-[10px] uppercase tracking-[0.4em] text-[#a67c00] font-black">ఆహ్వానించువారు</div>
+                <div className="font-telugu text-2xl font-black text-[#3b0000]">పాల పద్మ - జయప్రకాష్</div>
+                <div className="font-telugu text-[13px] md:text-base font-black italic text-[#3b0000] opacity-80">విందు: వివాహానంతరం...</div>
+                
+                <div className="flex flex-col items-center gap-3 mt-6">
+                  <div className="flex items-center gap-3 font-mono text-lg font-black text-[#a67c00] tracking-widest bg-white/50 px-6 py-2 rounded-full border border-[#d4af37]/30 shadow-sm">
+                    <Phone className="h-4 w-4" />
+                    <span>9652924316, 9640962477</span>
+                  </div>
+                  <div className="font-telugu text-[11px] font-black text-[#3b0000] opacity-60">
+                    గొల్లపల్లె (చంద్రుగొండ), వెక్కొండ, వరంగల్.
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* BACK */}
-          <div
-            className="absolute inset-0 rounded-md overflow-hidden bg-gradient-to-br from-[hsl(var(--maroon-deep))] to-[hsl(0_70%_18%)] border-2 border-[hsl(var(--gold))]/60"
-            style={{
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
-            }}
-          >
-            {/* decorative border */}
-            <div className="absolute inset-3 border border-[hsl(var(--gold))]/40 rounded-sm" />
-            <div className="absolute inset-5 border border-[hsl(var(--gold))]/20 rounded-sm" />
-
-            <div className="relative z-10 h-full flex flex-col items-center justify-center px-8 text-center text-[hsl(var(--cream))]">
-              <div className="font-script text-4xl md:text-5xl gradient-text-gold glow-gold mb-1">
-                Save the Date
-              </div>
-              <div className="font-telugu text-xl md:text-2xl text-[hsl(var(--gold))]/90 mb-8">
-                శుభముహూర్తం
-              </div>
-
-              <div className="w-full space-y-5 max-w-xs">
-                <button
-                  onClick={(e) => { e.stopPropagation(); addToCalendar(); }}
-                  className="w-full flex items-center gap-3 p-3 rounded-md bg-[hsl(var(--gold))]/10 border border-[hsl(var(--gold))]/40 hover:bg-[hsl(var(--gold))]/20 transition-colors group"
-                >
-                  <Calendar className="h-5 w-5 text-[hsl(var(--gold))] group-hover:scale-110 transition-transform" />
-                  <div className="text-left flex-1">
-                    <div className="font-display text-[10px] tracking-[0.3em] text-[hsl(var(--gold))]/80">DATE</div>
-                    <div className="font-telugu text-base">08 మే 2026 · శుక్రవారం</div>
-                  </div>
-                </button>
-
-                <div className="flex items-center gap-3 p-3 rounded-md bg-[hsl(var(--gold))]/10 border border-[hsl(var(--gold))]/40">
-                  <Clock className="h-5 w-5 text-[hsl(var(--gold))]" />
-                  <div className="text-left flex-1">
-                    <div className="font-display text-[10px] tracking-[0.3em] text-[hsl(var(--gold))]/80">MUHURTAM</div>
-                    <div className="font-telugu text-base">ఉదయం 9:26</div>
-                  </div>
-                </div>
-
-                <button
-                  onClick={(e) => { e.stopPropagation(); openMap(); }}
-                  className="w-full flex items-center gap-3 p-3 rounded-md bg-[hsl(var(--gold))]/10 border border-[hsl(var(--gold))]/40 hover:bg-[hsl(var(--gold))]/20 transition-colors group"
-                >
-                  <MapPin className="h-5 w-5 text-[hsl(var(--gold))] group-hover:scale-110 transition-transform" />
-                  <div className="text-left flex-1">
-                    <div className="font-display text-[10px] tracking-[0.3em] text-[hsl(var(--gold))]/80">VENUE</div>
-                    <div className="font-telugu text-sm leading-tight">శ్రీ వేంకటేశ్వర కళ్యాణ మండపం, తొర్రూర్</div>
-                  </div>
-                </button>
-              </div>
-
-              <div className="mt-8 font-script text-base md:text-lg text-[hsl(var(--cream))]/80">
-                With your blessings 💐
-              </div>
-
-              <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5 text-[hsl(var(--cream))]/50">
-                <RotateCw className="h-3 w-3" />
-                <span className="font-display text-[9px] tracking-[0.3em]">TAP TO FLIP BACK</span>
-              </div>
-            </div>
-          </div>
+        {/* Bottom Roller */}
+        <div 
+          className="relative z-50 w-[110%] h-[32px] rounded-full shadow-2xl flex items-center justify-center mt-[-16px]"
+          style={{ 
+            background: "linear-gradient(to bottom, #a67c00, #ffd700, #a67c00)",
+            border: "2px solid #5d0000",
+            transform: `translateY(${(1 - unroll) * -100}%)`,
+            transition: "transform 0.1s linear"
+          }}
+        >
+          <div className="w-[95%] h-[4px] bg-[#5d0000]/30 rounded-full" />
         </div>
       </div>
     </div>

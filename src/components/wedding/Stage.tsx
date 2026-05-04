@@ -6,6 +6,7 @@ import couple from "@/assets/couple.png";
 import { ease, lerp, range, useScrollProgress } from "./useScroll";
 import { Lang, t } from "./i18n";
 import { InvitationCard } from "./InvitationCard";
+import ganesha from "@/assets/ganesha.png";
 
 interface Props {
   lang: Lang;
@@ -14,23 +15,22 @@ interface Props {
 export const Stage = ({ lang }: Props) => {
   const p = useScrollProgress();
 
-  // Stage timings
-  const door = ease(range(p, 0.0, 0.22));
-  const bgWarm = ease(range(p, 0.05, 0.3));
-  const couplePhase = ease(range(p, 0.22, 0.45));   // entry from sides
-  const meetPhase = ease(range(p, 0.42, 0.6));      // crossfade individuals -> combined
-  const mandapamFade = ease(range(p, 0.42, 0.6));
-  const mantraIn = ease(range(p, 0.55, 0.72));
-  const cardIn = ease(range(p, 0.72, 0.95));
+  // Stage timings (Shifted earlier to start immediately)
+  const bgWarm = ease(range(p, 0.0, 0.25));
+  const couplePhase = ease(range(p, 0.0, 0.35));   // entry starts at 0
+  const meetPhase = ease(range(p, 0.3, 0.5));      // crossfade starts earlier
+  const mandapamFade = ease(range(p, 0.3, 0.5));
+  const mantraIn = ease(range(p, 0.45, 0.65));
+  const cardIn = ease(range(p, 0.65, 0.95));
 
-  // Couple entry positions
-  const groomX = lerp(-55, -10, couplePhase) + lerp(0, 6, meetPhase);
-  const brideX = lerp(55, 10, couplePhase) + lerp(0, -6, meetPhase);
+  // Couple entry positions (closer together)
+  const groomX = lerp(-40, -5, couplePhase) + lerp(0, 3, meetPhase);
+  const brideX = lerp(40, 5, couplePhase) + lerp(0, -3, meetPhase);
 
   // Crossfade between separate figures and the combined couple png
   const separateOpacity = (1 - meetPhase) * couplePhase;
   const combinedOpacity = meetPhase * (1 - ease(range(p, 0.78, 0.92)));
-  const coupleScale = lerp(0.92, 1, meetPhase);
+  const coupleScale = lerp(1, 1.1, meetPhase);
 
   return (
     <div className="fixed inset-0 z-10 overflow-hidden">
@@ -59,42 +59,7 @@ export const Stage = ({ lang }: Props) => {
         style={{ background: "radial-gradient(ellipse at center, transparent 40%, hsl(30 25% 4% / 0.85) 100%)" }}
       />
 
-      {/* DOOR */}
-      <div
-        className="absolute inset-0 flex items-center justify-center"
-        style={{
-          opacity: 1 - ease(range(p, 0.18, 0.32)),
-          transform: `scale(${lerp(1, 1.12, door)})`,
-        }}
-      >
-        <div className="relative h-full max-h-[100vh] aspect-[9/16] flex">
-          <div
-            className="relative h-full w-1/2 overflow-hidden"
-            style={{ transform: `translateX(-${door * 60}%)`, transformOrigin: "right center" }}
-          >
-            <img src={templeDoors} alt="" className="absolute inset-0 h-full w-[200%] object-cover"
-              style={{ filter: "drop-shadow(0 30px 60px rgba(0,0,0,0.7))" }} />
-          </div>
-          <div
-            className="relative h-full w-1/2 overflow-hidden"
-            style={{ transform: `translateX(${door * 60}%)`, transformOrigin: "left center" }}
-          >
-            <img src={templeDoors} alt="" className="absolute inset-0 h-full w-[200%] -translate-x-1/2 object-cover"
-              style={{ filter: "drop-shadow(0 30px 60px rgba(0,0,0,0.7))" }} />
-          </div>
-          <div
-            className="absolute inset-y-0 left-1/2 -translate-x-1/2 pointer-events-none"
-            style={{
-              width: `${lerp(2, 60, door)}vw`,
-              background: "radial-gradient(ellipse at center, hsl(45 100% 80% / 0.9), transparent 70%)",
-              opacity: lerp(0.6, 1, door),
-              filter: `blur(${lerp(4, 20, door)}px)`,
-            }}
-          />
-        </div>
-      </div>
-
-      {/* SEPARATE figures (entry) */}
+      {/* SEPARATE figures (entry starts immediately) */}
       <div
         className="absolute inset-0 flex items-end justify-center pointer-events-none"
         style={{ opacity: separateOpacity }}
@@ -102,7 +67,7 @@ export const Stage = ({ lang }: Props) => {
         <img
           src={groom}
           alt="Groom"
-          className="absolute bottom-[2vh] h-[78vh] max-h-[720px] w-auto object-contain"
+          className="absolute bottom-[2vh] h-[72vh] max-h-[680px] w-auto object-contain"
           style={{
             left: "50%",
             transform: `translateX(calc(-50% + ${groomX}vw))`,
@@ -112,7 +77,7 @@ export const Stage = ({ lang }: Props) => {
         <img
           src={bride}
           alt="Bride"
-          className="absolute bottom-[2vh] h-[78vh] max-h-[720px] w-auto object-contain"
+          className="absolute bottom-[2vh] h-[72vh] max-h-[680px] w-auto object-contain"
           style={{
             left: "50%",
             transform: `translateX(calc(-50% + ${brideX}vw))`,
@@ -128,8 +93,8 @@ export const Stage = ({ lang }: Props) => {
       >
         <img
           src={couple}
-          alt="Somya and Girish"
-          className="absolute bottom-[2vh] h-[82vh] max-h-[760px] w-auto object-contain"
+          alt="Sri Soumya and Girish"
+          className="absolute bottom-[2vh] h-[76vh] max-h-[720px] w-auto object-contain"
           style={{
             left: "50%",
             transform: `translateX(-50%) scale(${coupleScale})`,
@@ -151,19 +116,24 @@ export const Stage = ({ lang }: Props) => {
         }}
       />
 
-      {/* MANTRA */}
+      {/* MANTRA & VINAYAKA (Starts immediately at top) */}
       <div
-        className="absolute inset-x-0 top-[10vh] flex flex-col items-center text-center px-6 pointer-events-none"
+        className="absolute inset-x-0 top-[5vh] flex flex-col items-center text-center px-6 pointer-events-none"
         style={{
-          opacity: mantraIn * (1 - ease(range(p, 0.78, 0.9))),
-          transform: `translateY(${lerp(20, 0, mantraIn)}px)`,
+          opacity: (1 - ease(range(p, 0.45, 0.6))),
+          transform: `translateY(${lerp(0, -20, p)}px)`,
         }}
       >
-        <p className="font-telugu text-5xl md:text-7xl gradient-text-gold glow-gold">
+        {/* Red Vinayaka Image at the top of the scroll story */}
+        <div className="w-20 h-20 mb-6 filter drop-shadow-[0_0_10px_rgba(204,0,0,0.3)]">
+          <img src={ganesha} alt="Vinayaka" className="w-full h-full object-contain mix-blend-multiply" />
+        </div>
+
+        <p className="font-telugu text-4xl md:text-6xl gradient-text-gold glow-gold mb-4" style={{ filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.9))" }}>
           శుభముహూర్తం
         </p>
-        <p className="font-display mt-3 text-lg md:text-2xl tracking-[0.3em] text-[hsl(var(--cream))]/80">
-          AUSPICIOUS WEDDING MOMENT
+        <p className="font-telugu text-base md:text-xl tracking-[0.1em] text-[hsl(var(--cream))]/80" style={{ filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.8))" }}>
+          ఉత్తరాషాఢ నక్షత్రయుక్త మిథున లగ్న సుముహూర్తం
         </p>
       </div>
 
@@ -172,6 +142,7 @@ export const Stage = ({ lang }: Props) => {
         lang={lang}
         scale={lerp(0.7, 1, cardIn)}
         opacity={cardIn}
+        p={p}
       />
     </div>
   );

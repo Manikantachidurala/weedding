@@ -1,34 +1,34 @@
 import petalRed from "@/assets/petal.png";
 import petalGold from "@/assets/petal-gold.png";
 
-const PETALS = Array.from({ length: 28 }, (_, i) => i);
+const PETALS = Array.from({ length: 36 }, (_, i) => i);
 
 export const PetalRain = () => {
   return (
     <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
       {PETALS.map((i) => {
-        const isGold = i % 3 === 0;
-        const left = (i * 37) % 100;
-        const delay = (i * 0.7) % 12;
-        const duration = 9 + ((i * 1.3) % 8);
-        const size = 18 + ((i * 7) % 22);
-        const drift = ((i % 2 === 0 ? 1 : -1) * (40 + (i * 11) % 80)) + "px";
+        const isGold = i % 4 === 0;
+        const left = (i * 31) % 100;
+        const delay = (i * 0.9) % 15;
+        const duration = 15 + ((i * 2.5) % 15);
+        const size = 14 + ((i * 5) % 20);
+        const drift = ((i % 2 === 0 ? 1 : -1) * (80 + (i * 17) % 120)) + "px";
         return (
           <img
             key={i}
             src={isGold ? petalGold : petalRed}
             alt=""
             aria-hidden="true"
-            className="absolute opacity-80"
+            className="absolute opacity-70"
             style={{
               left: `${left}%`,
-              top: 0,
+              top: "-5vh",
               width: `${size}px`,
               height: `${size}px`,
-              // @ts-ignore custom prop
+              // @ts-ignore
               "--drift": drift,
               animation: `petal-fall ${duration}s linear ${delay}s infinite`,
-              filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.4))",
+              filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.3))",
             }}
           />
         );
