@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Stage } from "@/components/wedding/Stage";
 import { PetalRain, Particles } from "@/components/wedding/Atmosphere";
+import { ScrollHint } from "@/components/wedding/ScrollHint";
 import { useScrollProgress } from "@/components/wedding/useScroll";
 import { Lang, t } from "@/components/wedding/i18n";
 import { startAmbience, stopAmbience } from "@/components/wedding/ambience";
@@ -88,10 +89,20 @@ const Index = () => {
             <Button
               size="lg"
               onClick={() => setStarted(true)}
-              className="bg-gradient-to-b from-[#f9e1a1] to-[#d4af37] text-[#4a0404] hover:scale-110 transition-all duration-300 font-display tracking-[0.3em] px-16 py-10 text-xl rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-2 border-[#d4af37]"
+              className="bg-gradient-to-b from-[#f9e1a1] to-[#d4af37] text-[#4a0404] hover:scale-110 transition-all duration-300 font-display tracking-[0.3em] px-16 py-10 text-xl rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-2 border-[#d4af37] mb-12"
             >
               OPEN INVITATION
             </Button>
+
+            {/* Hint for landing page - Left & Right */}
+            <div className="absolute left-10 bottom-[10%] flex flex-col items-center -space-y-4 animate-in fade-in slide-in-from-left-4 duration-1000 delay-700 opacity-40">
+              <div className="text-[#d4af37] text-3xl animate-bounce" style={{ animationDelay: '0s' }}>↓</div>
+              <div className="text-[#d4af37] text-3xl animate-bounce" style={{ animationDelay: '0.2s' }}>↓</div>
+            </div>
+            <div className="absolute right-10 bottom-[10%] flex flex-col items-center -space-y-4 animate-in fade-in slide-in-from-right-4 duration-1000 delay-700 opacity-40">
+              <div className="text-[#d4af37] text-3xl animate-bounce" style={{ animationDelay: '0s' }}>↓</div>
+              <div className="text-[#d4af37] text-3xl animate-bounce" style={{ animationDelay: '0.2s' }}>↓</div>
+            </div>
           </div>
         </div>
       )}
@@ -120,22 +131,8 @@ const Index = () => {
         </div>
       )}
 
-      {/* Enhanced Scroll Hint with Mouse Icon */}
-      {started && p < 0.1 && (
-        <div className="fixed bottom-10 inset-x-0 z-40 flex justify-center pointer-events-none animate-in fade-in slide-in-from-bottom-4 duration-1000">
-          <div className="flex flex-col items-center gap-3 text-[#d4af37] drop-shadow-[0_0_10px_rgba(212,175,55,0.3)]">
-            <div className="relative flex flex-col items-center">
-              {/* Mouse Icon with animated wheel */}
-              <div className="border-2 border-[#d4af37] rounded-full p-1.5 mb-2">
-                <div className="w-1 h-3 bg-[#d4af37] rounded-full animate-scroll-wheel" />
-              </div>
-              <ChevronDown className="h-6 w-6 animate-bounce" />
-              <ChevronDown className="h-6 w-6 animate-bounce absolute top-3 left-0 opacity-40" />
-            </div>
-            <p className="font-display text-[11px] tracking-[0.4em] font-black uppercase opacity-80">Scroll to Explore</p>
-          </div>
-        </div>
-      )}
+      {/* Enhanced Scroll Hint - Persistent until the end of the unroll */}
+      <ScrollHint lang={lang} visible={started && p < 0.9} />
 
       {/* Final actions */}
       {showFinalActions && (
