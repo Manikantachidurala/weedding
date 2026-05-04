@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Music, Music2, Languages, Share2, Download, ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { Music, Music2, Languages, Share2, Download, ChevronDown, Volume2, VolumeX, Mouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Stage } from "@/components/wedding/Stage";
@@ -120,12 +120,19 @@ const Index = () => {
         </div>
       )}
 
-      {/* Scroll hint while exploring */}
-      {started && p < 0.05 && (
-        <div className="fixed bottom-6 inset-x-0 z-40 flex justify-center pointer-events-none">
-          <div className="flex flex-col items-center gap-1 text-[hsl(var(--cream))]/70">
-            <ChevronDown className="h-5 w-5 animate-bounce" />
-            <p className="font-display text-[10px] tracking-[0.4em]">SCROLL</p>
+      {/* Enhanced Scroll Hint with Mouse Icon */}
+      {started && p < 0.1 && (
+        <div className="fixed bottom-10 inset-x-0 z-40 flex justify-center pointer-events-none animate-in fade-in slide-in-from-bottom-4 duration-1000">
+          <div className="flex flex-col items-center gap-3 text-[#d4af37] drop-shadow-[0_0_10px_rgba(212,175,55,0.3)]">
+            <div className="relative flex flex-col items-center">
+              {/* Mouse Icon with animated wheel */}
+              <div className="border-2 border-[#d4af37] rounded-full p-1.5 mb-2">
+                <div className="w-1 h-3 bg-[#d4af37] rounded-full animate-scroll-wheel" />
+              </div>
+              <ChevronDown className="h-6 w-6 animate-bounce" />
+              <ChevronDown className="h-6 w-6 animate-bounce absolute top-3 left-0 opacity-40" />
+            </div>
+            <p className="font-display text-[11px] tracking-[0.4em] font-black uppercase opacity-80">Scroll to Explore</p>
           </div>
         </div>
       )}
