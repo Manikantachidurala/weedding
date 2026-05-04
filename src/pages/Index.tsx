@@ -55,13 +55,7 @@ const Index = () => {
 
   return (
     <main className="relative min-h-screen bg-background text-foreground">
-      {/* Hidden ambient audio (royalty-free temple-bell ambience placeholder; user can swap) */}
-      <audio
-        ref={audioRef}
-        loop
-        src="https://cdn.pixabay.com/download/audio/2022/10/18/audio_8e3b2e0a4a.mp3?filename=indian-temple-bells-loop-127138.mp3"
-      />
-
+      {/* Procedural ambient sound is handled in src/components/wedding/ambience.ts */}
       {/* Persistent atmosphere */}
       <Particles />
       <PetalRain />
