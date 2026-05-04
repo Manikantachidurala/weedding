@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Music, Music2, Languages, Share2, Download, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -6,12 +6,12 @@ import { Stage } from "@/components/wedding/Stage";
 import { PetalRain, Particles } from "@/components/wedding/Atmosphere";
 import { useScrollProgress } from "@/components/wedding/useScroll";
 import { Lang, t } from "@/components/wedding/i18n";
+import { startAmbience, stopAmbience } from "@/components/wedding/ambience";
 
 const Index = () => {
   const [started, setStarted] = useState(false);
   const [lang, setLang] = useState<Lang>("te");
   const [muted, setMuted] = useState(true);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const p = useScrollProgress();
 
   // 4 viewport-heights of scroll = ~3-4 scrolls total
@@ -19,20 +19,19 @@ const Index = () => {
 
   useEffect(() => {
     if (started) {
-      // Soft scroll cue
       window.scrollTo({ top: 1, behavior: "smooth" });
     }
+    return () => stopAmbience();
   }, [started]);
 
   const toggleMusic = () => {
-    if (!audioRef.current) return;
     if (muted) {
-      audioRef.current.volume = 0.4;
-      audioRef.current.play().catch(() => {});
+      startAmbience();
+      setMuted(false);
     } else {
-      audioRef.current.pause();
+      stopAmbience();
+      setMuted(true);
     }
-    setMuted(!muted);
   };
 
   const handleShare = async () => {
@@ -56,13 +55,7 @@ const Index = () => {
 
   return (
     <main className="relative min-h-screen bg-background text-foreground">
-      {/* Hidden ambient audio (royalty-free temple-bell ambience placeholder; user can swap) */}
-      <audio
-        ref={audioRef}
-        loop
-        src="https://cdn.pixabay.com/download/audio/2022/10/18/audio_8e3b2e0a4a.mp3?filename=indian-temple-bells-loop-127138.mp3"
-      />
-
+      {/* Procedural ambient sound is handled in src/components/wedding/ambience.ts */}
       {/* Persistent atmosphere */}
       <Particles />
       <PetalRain />
